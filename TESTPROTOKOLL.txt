@@ -1,3 +1,12 @@
+TESTPROTOKOLL – AbleitCheck V3.9.1 (01.12.2026)
+
+V3.9.1: Bildschirm springt beim Tippen (iPad)
+- Ursache nachgewiesen: In V3.9 wurde das aktive Eingabefeld bei jeder Eingabe 2× aus der Seite entfernt und verlor 2× den Fokus
+  (auf dem iPad: Tastatur schließt/öffnet, Safari scrollt). Neu: 0× entfernt, 0× Fokus verloren.
+- Tipptest iPad-, Handy- und PC-Größe: 10 Felder auf 3 Seiten, Fokus bleibt, Feld bleibt an derselben Bildschirmposition, Wert korrekt.
+- Alle bisherigen Tests (113) und Browsertests (Bedienung, Luftbild, Sicherung, Druck, Zufallsprojekte) erneut ohne Fehler.
+- Hinweis: Mit echtem iPad-Safari konnte hier nicht getestet werden (nur Chrome mit iPad-Bildschirmgröße und Touch).
+
 TESTPROTOKOLL – AbleitCheck V3.9 (17.11.2026)
 
 Letzte Kontrolle vor dem Update 17.11.2026 (Übergang von V3.8, Sicherungen, Service Worker):

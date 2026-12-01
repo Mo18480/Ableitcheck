@@ -105,7 +105,7 @@ body.modal-open{overflow:hidden}
 @media print{@page{size:A4;margin:12mm}.compactReport{width:186mm;max-width:186mm;padding:0}.compactReport h2{break-after:auto}.compactReport table{break-inside:auto}.compactReport tr{break-inside:avoid}}
 </style><style>.summaryReport{font-size:10pt;line-height:1.4}.summaryReport h1{font-size:19pt;max-width:165mm;margin:10px 0 15px}.summaryObject{display:grid;grid-template-columns:1.3fr 1fr;gap:8px 22px;margin:20px 0}.summaryObject p{margin:0}.summaryObject b{font-size:8pt;color:#63788b}.summaryResult{padding:16px 18px;background:#f1f5f8;border-left:4px solid #365f7b;margin:18px 0 22px}.summaryResult h2{font-size:15pt;border:0;margin:6px 0 10px;padding:0}.summaryEyebrow{font-size:8pt;letter-spacing:1px;color:#526c7e}.summaryReport>h2{font-size:11pt;margin-top:20px}.summaryCheck{margin:11px 0}.summaryCheck p{margin-top:3px}.summaryReport li{margin-bottom:7px}.summaryReport ul{padding-left:19px}.summaryReport footer{font-size:8pt;line-height:1.4;margin-top:24px;padding-top:12px}</style></head>
 <body>
-<header class="top"><div class="brand"><span class="brandmark">A<span>↗</span></span><div><strong>AbleitCheck 3.9</strong><small>§ 19 1. BImSchV · Arbeitshilfe</small></div></div><div class="topactions"><span id="storageBadge" class="storageBadge">Lokale Datenspeicherung</span><button class="btn subtle" id="btnExport" type="button">Daten sichern</button><label class="btn subtle uploadlabel">Sicherung laden<input id="fileImport" type="file" accept=".json,application/json" hidden></label></div></header>
+<header class="top"><div class="brand"><span class="brandmark">A<span>↗</span></span><div><strong>AbleitCheck 3.9.1</strong><small>§ 19 1. BImSchV · Arbeitshilfe</small></div></div><div class="topactions"><span id="storageBadge" class="storageBadge">Lokale Datenspeicherung</span><button class="btn subtle" id="btnExport" type="button">Daten sichern</button><label class="btn subtle uploadlabel">Sicherung laden<input id="fileImport" type="file" accept=".json,application/json" hidden></label></div></header>
 <div class="frame"><aside class="side"><div class="eyebrow">MEINE PRÜFOBJEKTE</div><div class="selectRow"><select id="projectSelect" aria-label="Prüfobjekt auswählen"></select><button class="btn iconbtn" id="btnNew" title="Neues Prüfobjekt" aria-label="Neues Prüfobjekt">＋</button></div><div class="smallmuted" id="projectMeta"></div><nav id="steps" class="steps" aria-label="Prüfschritte"><button data-go="start" class="active"><b>01</b><span>Übersicht<small>Prüfobjekt und Stand</small></span></button><button data-go="general"><b>02</b><span>Anlage & Fall<small>§ 19 Abs. 1 oder 2</small></span></button><button data-go="building"><b>03</b><span>Gebäude & Dach<small>Geometrie und Mündung</small></span></button><button data-go="openings"><b>04</b><span>Öffnungen<small>Umkreis und Überragung</small></span></button><button data-go="neighbors"><b>05</b><span>Nachbargebäude<small>LAI 1–2 · VDI</small></span></button><button data-go="environment"><b>06</b><span>Umgebung<small>LAI 3 · VDI-Ergebnis</small></span></button><button data-go="report"><b>07</b><span>Prüfbericht<small>Abschluss / PDF</small></span></button></nav><div class="sidefoot"><span class="dot"></span> HTML unter Windows direkt offline nutzbar. PWA: nach erstem vollständigem Online-Aufruf.<br><strong>Keine automatische Gerätesynchronisierung.</strong><br><span id="backupInfo"></span></div></aside>
 <main class="main"><div id="mainContent" aria-live="polite"></div><div class="bottomnav"><button class="btn subtle" id="btnPrev">← Zurück</button><span id="saveBadge" class="saveBadge">Automatische Speicherung</span><button class="btn primary" id="btnNext">Weiter →</button></div></main></div>
 <div id="printArea" aria-hidden="true"></div>
@@ -114,7 +114,7 @@ body.modal-open{overflow:hidden}
 // ------- logic.mjs -------
 // AbleitCheck • Fachlicher Prüf- und Rechenkern | §19 1. BImSchV / LAI 13.03.2026 / VDI 3781 Blatt 4:2017-07
 // Reine Funktionen: keine DOM- oder Speicherzugriffe. Maße in m; Höhenniveau: Betreiber-Gelände.
-const APP_VERSION = '3.9';
+const APP_VERSION = '3.9.1';
 const RULE_DATE = '17.11.2026 · V'+APP_VERSION;
 const SOURCES = {
   law: 'https://www.gesetze-im-internet.de/bimschv_1_2010/__19.html',
@@ -1157,7 +1157,34 @@ function prepareOnePage(){
 }
 window.addEventListener('beforeprint',()=>{if(!prepareOnePage())alert('Überlänge: Der vollständige Bericht benötigt mehr als eine A4-Seite. Keine Angaben werden abgeschnitten. Bitte Umfang prüfen oder den ausführlichen Bericht verwenden.');});
 
-function render(){const p=state.project;if(!p)return;const c=evaluate(p);$('#mainContent').innerHTML=({start:viewStart,general:viewGeneral,building:viewBuilding,openings:viewOpenings,neighbors:viewNeighbors,environment:viewEnvironment,report:viewReport}[state.page])(p,c);if(p.migrationNotice&&!p.migrationAck){const notice=document.createElement('div');notice.className='infobox warnbox';notice.textContent=p.migrationNotice+' ';const ack=document.createElement('button');ack.className='btn mini';ack.dataset.act='ackMigration';ack.textContent='Hinweis geprüft – ausblenden';notice.append(ack);$('#mainContent').prepend(notice);}updateBackupInfo();$('#printArea').innerHTML=reportHTML(p,c);$('#projectMeta').textContent=(p.status==='abgeschlossen'?'Abgeschlossen':'Entwurf')+' · geändert '+(p.updatedAt?new Date(p.updatedAt).toLocaleDateString('de-DE'):'–');document.querySelectorAll('#steps [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===state.page));$('#btnPrev').disabled=state.page==='start';$('#btnNext').textContent=state.page==='report'?'Zur Übersicht →':'Weiter →';const options=state.projects.slice().sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).map(x=>`<option value="${safe(x.id)}" ${p.id===x.id?'selected':''}>${safe((x.general?.address||'Neues Prüfobjekt').slice(0,45))}</option>`).join('');$('#projectSelect').innerHTML=options;}
+// Seite aktualisieren, ohne vorhandene Elemente zu ersetzen: Das Eingabefeld, in dem gerade geschrieben wird,
+// bleibt unangetastet (Fokus, Tastatur und Bildschirmposition bleiben – wichtig auf dem iPad).
+function morphHTML(target,html){const t=document.createElement(target.tagName);t.innerHTML=html;morphChildren(target,t);}
+function morphSame(a,b){
+  if(a.nodeType!==b.nodeType)return false;
+  if(a.nodeType!==1)return true;
+  if(a.tagName!==b.tagName)return false;
+  if(/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName))return a.getAttribute('data-field')===b.getAttribute('data-field')&&a.getAttribute('data-sender')===b.getAttribute('data-sender')&&a.type===b.type&&a.id===b.id;
+  return true;
+}
+function morphChildren(a,b){
+  const A=[...a.childNodes],B=[...b.childNodes];
+  for(let i=0;i<B.length;i++){
+    const na=A[i],nb=B[i];
+    if(!na){a.appendChild(nb);continue;}
+    if(!morphSame(na,nb)){a.replaceChild(nb,na);continue;}
+    if(na.nodeType!==1){if(na.nodeValue!==nb.nodeValue)na.nodeValue=nb.nodeValue;continue;}
+    for(const at of [...na.attributes])if(!nb.hasAttribute(at.name))na.removeAttribute(at.name);
+    for(const at of [...nb.attributes])if(na.getAttribute(at.name)!==at.value)na.setAttribute(at.name,at.value);
+    const focused=na===document.activeElement;
+    if(na.tagName==='TEXTAREA'){if(!focused&&na.value!==nb.value)na.value=nb.value;continue;}
+    if(na.tagName==='INPUT'){if(!focused){if(na.type==='checkbox'||na.type==='radio')na.checked=nb.checked;else if(na.type!=='file'&&na.value!==nb.value)na.value=nb.value;}continue;}
+    morphChildren(na,nb);
+    if(na.tagName==='SELECT'&&!focused&&na.value!==nb.value)na.value=nb.value;
+  }
+  for(let i=A.length-1;i>=B.length;i--)A[i].remove();
+}
+function render(){const p=state.project;if(!p)return;const c=evaluate(p);morphHTML($('#mainContent'),({start:viewStart,general:viewGeneral,building:viewBuilding,openings:viewOpenings,neighbors:viewNeighbors,environment:viewEnvironment,report:viewReport}[state.page])(p,c));if(p.migrationNotice&&!p.migrationAck){const notice=document.createElement('div');notice.className='infobox warnbox';notice.textContent=p.migrationNotice+' ';const ack=document.createElement('button');ack.className='btn mini';ack.dataset.act='ackMigration';ack.textContent='Hinweis geprüft – ausblenden';notice.append(ack);$('#mainContent').prepend(notice);}updateBackupInfo();$('#printArea').innerHTML=reportHTML(p,c);$('#projectMeta').textContent=(p.status==='abgeschlossen'?'Abgeschlossen':'Entwurf')+' · geändert '+(p.updatedAt?new Date(p.updatedAt).toLocaleDateString('de-DE'):'–');document.querySelectorAll('#steps [data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===state.page));$('#btnPrev').disabled=state.page==='start';$('#btnNext').textContent=state.page==='report'?'Zur Übersicht →':'Weiter →';const options=state.projects.slice().sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||''))).map(x=>`<option value="${safe(x.id)}" ${p.id===x.id?'selected':''}>${safe((x.general?.address||'Neues Prüfobjekt').slice(0,45))}</option>`).join('');$('#projectSelect').innerHTML=options;}
 // IndexedDB: alle Daten bleiben lokal im Browserprofil. Kein automatischer Datenabgleich.
 function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open('AbleitCheckProjectsV3',1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('projects'))r.result.createObjectStore('projects',{keyPath:'id'});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 function txn(mode,fn){return new Promise((resolve,reject)=>{
@@ -1278,12 +1305,10 @@ function updateResultsAutomatically(){
   const field=main.contains(active)?active.dataset.field:null;
   const selection=field&&typeof active.selectionStart==='number'?[active.selectionStart,active.selectionEnd,active.selectionDirection]:null;
   const scrollX=window.scrollX,scrollY=window.scrollY;
-  // Keep existing input elements, including partially entered numbers and caret.
-  const fields=new Map([...main.querySelectorAll('[data-field]')].map(el=>[el.dataset.field,el]));
+  // render() gleicht die Seite nur ab; das aktive Eingabefeld bleibt dasselbe Element (Fokus, Tastatur, Position).
   render();
-  for(const el of main.querySelectorAll('[data-field]')){const old=fields.get(el.dataset.field);if(old&&old.tagName===el.tagName&&old.type===el.type)el.replaceWith(old);}
-  if(field){const target=[...main.querySelectorAll('[data-field]')].find(el=>el.dataset.field===field);if(target){target.focus({preventScroll:true});if(selection)target.setSelectionRange(...selection);}}
-  window.scrollTo(scrollX,scrollY);
+  if(field&&document.activeElement!==active){const target=[...main.querySelectorAll('[data-field]')].find(el=>el.dataset.field===field);if(target){target.focus({preventScroll:true});if(selection)try{target.setSelectionRange(...selection);}catch(e){}}}
+  if(window.scrollX!==scrollX||window.scrollY!==scrollY)window.scrollTo(scrollX,scrollY);
  },250);
 }
 function scheduleSave(){
